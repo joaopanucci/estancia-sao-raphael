@@ -5,9 +5,6 @@
 // Preenchido, o site lê e grava por ele; vazio, só lê a planilha publicada abaixo.
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxDcIgdkWU0BNA5-fc2RtlZO_oQbFTrPklQsQtCiwrsd6lvd_BZJGXBtk9VKpons-FhYg/exec';
 const PLANILHA_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTWFccGb0HIJNcXOacKKo6d8JrCn9V2r5OHasyWFKykZjf0lCJCSXg9lFx0zp3TiOlfdHp5UfzFWhpA/pub?gid=25486198&single=true&output=csv';
-// Fotos reais do local (substituem as ilustrações da galeria).
-// Ex.: [{ arquivo: 'assets/fotos/salao.jpg', legenda: 'Salão principal' }]
-const FOTOS = [];
 /* ===================================== */
 
 const $ = (s) => document.querySelector(s);
@@ -25,17 +22,6 @@ const setMenu = (open) => {
 menu.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
 nav.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
-
-/* Fotos reais */
-if (FOTOS.length) {
-  $('#gallery-grid').replaceChildren(...FOTOS.map(({ arquivo, legenda }) => {
-    const figure = document.createElement('figure');
-    const img = Object.assign(document.createElement('img'), { src: arquivo, alt: legenda, loading: 'lazy' });
-    figure.append(img, Object.assign(document.createElement('figcaption'), { textContent: legenda }));
-    return figure;
-  }));
-  $('#gallery-note').textContent = 'Conheça o local.';
-}
 
 /* Carrossel dia/noite: troca a foto do topo e o tema da página */
 const hero = $('.hero');
@@ -69,10 +55,77 @@ play.addEventListener('click', () => { playing = !playing; schedule(); });
 new IntersectionObserver(([entry]) => { heroVisible = entry.isIntersecting; schedule(); }, { threshold: 0.35 }).observe(hero);
 schedule();
 
+/* Espaço Gramado do Carvalho: miniaturas trocam a foto grande */
+const stage = $('#stage-img');
+$('.thumbs').addEventListener('click', (e) => {
+  const thumb = e.target.closest('button');
+  if (!thumb) return;
+  document.querySelectorAll('.thumbs button').forEach((b) => b.setAttribute('aria-pressed', String(b === thumb)));
+  Object.assign(stage, { src: thumb.dataset.src, alt: thumb.dataset.alt });
+  stage.getAnimations().forEach((animation) => { animation.cancel(); animation.play(); });
+});
+
+/* Álbum: avança sozinho a cada 3 segundos, e dá para arrastar */
+const reel = $('.reel');
+const reelPlay = $('#reel-play');
+let running = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+let albumVisible = false;
+let pointerOver = false;
+let reelTimer;
+const slide = (direction) => {
+  const [a, b] = reel.children;
+  const end = reel.scrollWidth - reel.clientWidth;
+  let left = reel.scrollLeft + direction * (b.offsetLeft - a.offsetLeft);
+  // Chegou numa ponta: volta para a outra.
+  if (direction > 0 && reel.scrollLeft >= end - 4) left = 0;
+  if (direction < 0 && reel.scrollLeft <= 4) left = end;
+  reel.scrollTo({ left, behavior: 'smooth' });
+};
+// Espera enquanto o visitante mexe, amplia uma foto ou assiste a um vídeo.
+const busy = () => pointerOver || $('#viewer').open || [...document.querySelectorAll('video')].some((v) => !v.paused);
+const runReel = () => {
+  clearInterval(reelTimer);
+  reelPlay.textContent = running ? '❚❚' : '▶';
+  reelPlay.setAttribute('aria-label', running ? 'Pausar' : 'Passar sozinho');
+  if (running && albumVisible) reelTimer = setInterval(() => { if (!busy()) slide(1); }, 3000);
+};
+$('#reel-prev').addEventListener('click', () => { slide(-1); runReel(); });
+$('#reel-next').addEventListener('click', () => { slide(1); runReel(); });
+reelPlay.addEventListener('click', () => { running = !running; runReel(); });
+new IntersectionObserver(([entry]) => { albumVisible = entry.isIntersecting; runReel(); }, { threshold: 0.4 }).observe(reel);
+reel.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pointerOver = true; });
+reel.addEventListener('pointerleave', () => { pointerOver = false; });
+reel.addEventListener('touchstart', () => clearInterval(reelTimer), { passive: true });
+reel.addEventListener('touchend', runReel);
+reel.addEventListener('touchcancel', runReel);
+// Arrastar com o mouse (no celular o próprio navegador já arrasta).
+let drag = null;
+let dragged = false;
+reel.addEventListener('pointerdown', (e) => {
+  dragged = false;
+  if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('video')) return;
+  drag = { x: e.clientX, left: reel.scrollLeft };
+});
+addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  const distance = e.clientX - drag.x;
+  if (Math.abs(distance) > 6) { dragged = true; reel.classList.add('dragging'); }
+  if (dragged) reel.scrollLeft = drag.left - distance;
+});
+addEventListener('pointerup', () => { drag = null; reel.classList.remove('dragging'); });
+// O clique que encerra um arrasto não deve ampliar a foto.
+reel.addEventListener('click', (e) => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
+
+/* Um vídeo por vez */
+document.addEventListener('play', (e) => {
+  document.querySelectorAll('video').forEach((video) => { if (video !== e.target) video.pause(); });
+}, true);
+
 /* Ampliar foto */
 const viewer = $('#viewer');
-$('#gallery').addEventListener('click', (e) => {
-  const img = e.target.closest('.zoom')?.querySelector('img');
+document.addEventListener('click', (e) => {
+  const zoom = e.target.closest('.zoom');
+  const img = zoom?.querySelector('img');
   if (!img) return;
   Object.assign(viewer.querySelector('img'), { src: img.src, alt: img.alt });
   viewer.showModal();
