@@ -37,9 +37,41 @@ if (FOTOS.length) {
   $('#gallery-note').textContent = 'Conheça o local.';
 }
 
+/* Carrossel dia/noite: troca a foto do topo e o tema da página */
+const hero = $('.hero');
+const play = $('#play');
+let night = false;
+let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+let heroVisible = true;
+let timer;
+const showTheme = (value) => {
+  night = value;
+  document.body.classList.toggle('theme-night', night);
+  hero.querySelectorAll('.slides img').forEach((img, i) => {
+    img.classList.toggle('on', i === Number(night));
+    img.setAttribute('aria-hidden', String(i !== Number(night)));
+  });
+  hero.querySelectorAll('[data-theme]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.theme === 'night') === night)));
+};
+// Só troca sozinho enquanto o topo está na tela, para as cores não mudarem durante o preenchimento.
+const schedule = () => {
+  clearInterval(timer);
+  play.textContent = playing ? '❚❚' : '▶';
+  play.setAttribute('aria-label', playing ? 'Pausar a troca automática' : 'Retomar a troca automática');
+  if (playing && heroVisible) timer = setInterval(() => showTheme(!night), 6000);
+};
+hero.querySelectorAll('[data-theme]').forEach((b) => b.addEventListener('click', () => {
+  showTheme(b.dataset.theme === 'night');
+  playing = false;
+  schedule();
+}));
+play.addEventListener('click', () => { playing = !playing; schedule(); });
+new IntersectionObserver(([entry]) => { heroVisible = entry.isIntersecting; schedule(); }, { threshold: 0.35 }).observe(hero);
+schedule();
+
 /* Ampliar foto */
 const viewer = $('#viewer');
-$('#gallery-grid').addEventListener('click', (e) => {
+$('#gallery').addEventListener('click', (e) => {
   const img = e.target.closest('.zoom')?.querySelector('img');
   if (!img) return;
   Object.assign(viewer.querySelector('img'), { src: img.src, alt: img.alt });

@@ -20,8 +20,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Libre+Franklin:wght@300;500&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=7">
-  <script src="script.js?v=5" defer></script>
+  <link rel="stylesheet" href="style.css?v=10">
+  <script src="script.js?v=7" defer></script>
 </head>
 <body data-name="Estância São Raphael" data-whats="5567981215033">
   <!-- Aviso de demonstração: remova depois da aprovação do dono. -->
@@ -34,10 +34,15 @@
 </header>
 <main id="inicio">
 <section class="hero">
-  <img src="assets/fotos/vista-aerea.jpg" alt="Vista aérea da estância: gramado, palmeiras e casas de telhado" width="1600" height="900" fetchpriority="high">
+  <div class="slides">
+    <img class="on" src="assets/fotos/vista-aerea.jpg" alt="De dia: campo verde, palmeiras e casas de telhado vistos do alto" width="1600" height="900" fetchpriority="high">
+    <img src="assets/fotos/noite-jardim.jpg" alt="À noite: jardim iluminado, com palmeiras e o pavilhão coberto" width="1500" height="995" aria-hidden="true">
+  </div>
   <div class="wrap opening"><p class="kicker">Campo Grande · Mato Grosso do Sul</p>
-    <h1>Um dia no campo, <em>sem pressa de ir embora.</em></h1>
+    <div class="titles"><h1 class="day">Um dia no campo, <em>sem pressa de ir embora.</em></h1>
+      <p class="night-title" aria-hidden="true">Uma noite no campo, <em>cheia de luz e cor.</em></p></div>
     <p>Na Av. Zilá Corrêa Machado. Aberta a festas e eventos.</p>
+    <div class="switch" role="group" aria-label="Foto e tema do topo"><button type="button" data-theme="day" aria-pressed="true">Dia</button><button type="button" data-theme="night" aria-pressed="false">Noite</button><button type="button" id="play" aria-label="Pausar a troca automática">❚❚</button></div>
     <p class="actions"><a class="btn" href="#datas">Ver datas disponíveis</a><a class="btn ghost" href="#gallery">Conhecer o local</a></p></div>
 </section>
 <section id="estancia" class="wrap essay">
@@ -53,11 +58,20 @@
     </dl>
   </div>
 </section>
-<section id="gallery" class="album"><div class="wrap"><h2>Álbum</h2><p id="gallery-note">Fotos do local. Toque para ampliar.</p><div id="gallery-grid">
+<section id="gallery" class="album"><div class="wrap"><h2>Álbum</h2><p id="gallery-note">Fotos do local. Toque para ampliar.</p><h3>De dia</h3>
+<div id="gallery-grid" class="grid">
   <figure><button type="button" class="zoom" aria-label="Ampliar: Vista do alto"><img src="assets/fotos/vista-aerea.jpg" alt="Gramado e casas vistos do alto" width="1600" height="900" loading="lazy"></button><figcaption>Vista do alto</figcaption></figure>
-  <figure><button type="button" class="zoom" aria-label="Ampliar: A piscina"><img src="assets/fotos/piscina.jpg" alt="Piscina cercada, com palmeiras e mata ao fundo" width="1368" height="912" loading="lazy"></button><figcaption>A piscina</figcaption></figure>
+  <figure><button type="button" class="zoom" aria-label="Ampliar: A piscina"><img src="assets/fotos/piscina-tratada.jpg" alt="Piscina com área de piso ao redor" width="1020" height="590" loading="lazy"></button><figcaption>A piscina</figcaption></figure>
+  <figure><button type="button" class="zoom" aria-label="Ampliar: O pavilhão"><img src="assets/fotos/tenda-dia.jpg" alt="Pavilhão coberto com lona, visto de dia" width="1600" height="1062" loading="lazy"></button><figcaption>O pavilhão</figcaption></figure>
   <figure><button type="button" class="zoom" aria-label="Ampliar: O gramado"><img src="assets/fotos/gramado.jpg" alt="Quiosque coberto ao lado do gramado" width="1368" height="912" loading="lazy"></button><figcaption>O gramado</figcaption></figure>
   <figure><button type="button" class="zoom" aria-label="Ampliar: O salão"><img src="assets/fotos/salao.jpg" alt="Entrada do salão, com paredes escuras e portas abertas" width="1368" height="912" loading="lazy"></button><figcaption>O salão</figcaption></figure>
+</div>
+<h3>À noite</h3>
+<div class="grid">
+  <figure><button type="button" class="zoom" aria-label="Ampliar: O pavilhão aceso"><img src="assets/fotos/noite-pavilhao.jpg" alt="Pavilhão com luzes vermelhas e azuis" width="1500" height="995" loading="lazy"></button><figcaption>O pavilhão aceso</figcaption></figure>
+  <figure><button type="button" class="zoom" aria-label="Ampliar: Por dentro"><img src="assets/fotos/noite-tenda.jpg" alt="Interior do pavilhão com luz azul" width="1500" height="995" loading="lazy"></button><figcaption>Por dentro</figcaption></figure>
+  <figure><button type="button" class="zoom" aria-label="Ampliar: Luzes da festa"><img src="assets/fotos/noite-salao.jpg" alt="Área coberta iluminada de azul" width="1600" height="1062" loading="lazy"></button><figcaption>Luzes da festa</figcaption></figure>
+</div>
 </div></div></section>
 <section id="datas" class="wrap dates"><h2>Escolha o dia</h2>
   <p>Seu pedido segue por WhatsApp. A data é guardada por 24 horas e confirmada mediante pagamento.</p>
