@@ -55,18 +55,8 @@ play.addEventListener('click', () => { playing = !playing; schedule(); });
 new IntersectionObserver(([entry]) => { heroVisible = entry.isIntersecting; schedule(); }, { threshold: 0.35 }).observe(hero);
 schedule();
 
-/* Espaço Gramado do Carvalho: miniaturas trocam a foto grande */
-const stage = $('#stage-img');
-$('.thumbs').addEventListener('click', (e) => {
-  const thumb = e.target.closest('button');
-  if (!thumb) return;
-  document.querySelectorAll('.thumbs button').forEach((b) => b.setAttribute('aria-pressed', String(b === thumb)));
-  Object.assign(stage, { src: thumb.dataset.src, alt: thumb.dataset.alt });
-  stage.getAnimations().forEach((animation) => { animation.cancel(); animation.play(); });
-});
-
 /* Álbum e espaços. Para incluir uma foto ou vídeo, adicione o item no álbum (index.html);
-   com data-space="piscina|palco|florestinha|salao" ele aparece também no espaço. */
+   com data-space="florestinha|palco|carvalho|salao|campo|piscina" ele aparece também no espaço. */
 const photoReel = $('#photos');
 const videoReel = $('#videos');
 const reels = [photoReel, videoReel];
