@@ -21,7 +21,7 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Libre+Franklin:wght@300;500&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=21">
-  <script src="script.js?v=12" defer></script>
+  <script src="script.js?v=13" defer></script>
 </head>
 <body data-name="Estância São Raphael" data-whats="5567981215033">
   <!-- Aviso de demonstração: remova depois da aprovação do dono. -->
@@ -46,7 +46,7 @@
     <p class="actions"><a class="btn" href="#datas">Ver datas disponíveis</a><a class="btn ghost" href="#espacos">Conhecer o local</a></p></div>
 </section>
 <section id="estancia" class="wrap essay">
-  <video class="tall" src="assets/fotos/estancia-video.mp4" poster="assets/fotos/estancia-video.jpg" width="476" height="848" controls playsinline preload="none" aria-label="Vídeo de apresentação da Estância São Raphael"></video>
+  <video id="intro" muted loop class="tall" src="assets/fotos/apresentacao.mp4" poster="assets/fotos/apresentacao.jpg" width="720" height="1280" controls playsinline preload="none" aria-label="Vídeo de apresentação da Estância São Raphael"></video>
   <div class="text">
     <p class="drop">Há festas que pedem salão fechado e relógio. E há as que pedem espaço: criança correndo, cadeira arrastada para a sombra, conversa que atravessa a tarde.</p>
     <p>A estância recebe essas. Você escolhe o dia, combina os detalhes com o responsável e traz a sua gente.</p>
@@ -65,13 +65,13 @@
     <button type="button" class="space" data-key="palco" aria-expanded="false" aria-controls="space-media"><img src="assets/fotos/palco.jpg" alt="" loading="lazy"><span>Espaço gramado e palco integrado</span><small></small></button>
     <button type="button" class="space" data-key="carvalho" aria-expanded="false" aria-controls="space-media"><img src="assets/fotos/carvalho-caminho.jpg" alt="" loading="lazy"><span>Espaço do Carvalho</span><small></small></button>
     <button type="button" class="space" data-key="salao" aria-expanded="false" aria-controls="space-media"><img src="assets/fotos/salao.jpg" alt="" loading="lazy"><span>Espaço do Salão</span><small></small></button>
-    <button type="button" class="space" data-key="campo" aria-expanded="false" aria-controls="space-media"><img src="assets/fotos/festa-noite.jpg" alt="" loading="lazy"><span>Espaço Campo de futebol</span><small></small></button>
+    <button type="button" class="space" data-key="campo" aria-expanded="false" aria-controls="space-media"><img src="assets/fotos/tarde-palmeiras.jpg" alt="" loading="lazy"><span>Espaço Campo de futebol</span><small></small></button>
     <button type="button" class="space" data-key="piscina" aria-expanded="false" aria-controls="space-media"><img src="assets/fotos/piscina-tratada.jpg" alt="" loading="lazy"><span>Piscina</span><small></small></button>
   </div>
   <div id="space-media" class="media-grid" role="region" aria-live="polite" hidden></div></div>
 </section>
 <section id="gallery" class="album"><div class="wrap"><h2>Álbum</h2><p id="gallery-note">Escolha o que quer ver.</p>
-  <div class="tabs"><button type="button" data-kind="photos" aria-expanded="false" aria-controls="album-panel">Fotos (18)</button><button type="button" data-kind="videos" aria-expanded="false" aria-controls="album-panel">Vídeos (10)</button></div>
+  <div class="tabs"><button type="button" data-kind="photos" aria-expanded="false" aria-controls="album-panel">Fotos (19)</button><button type="button" data-kind="videos" aria-expanded="false" aria-controls="album-panel">Vídeos (10)</button></div>
   <div id="album-panel" hidden>
     <div class="reel" id="photos" role="group" aria-label="Fotos" tabindex="0" hidden>
       <button type="button" class="zoom item" aria-label="Ampliar a foto" data-space="palco"><img src="assets/fotos/gramado.jpg" alt="Gramado amplo com o palco ao fundo" loading="lazy" draggable="false"></button>
@@ -83,18 +83,19 @@
       <button type="button" class="zoom item" aria-label="Ampliar a foto" data-space="florestinha"><img src="assets/fotos/noite-pavilhao.jpg" alt="Espaço Florestinha com luzes vermelhas e azuis" loading="lazy" draggable="false"></button>
       <button type="button" class="zoom item" aria-label="Ampliar a foto" data-space="florestinha"><img src="assets/fotos/noite-tenda.jpg" alt="Espaço Florestinha por dentro, com luz azul" loading="lazy" draggable="false"></button>
       <button type="button" class="zoom item" aria-label="Ampliar a foto" data-space="florestinha"><img src="assets/fotos/noite-salao.jpg" alt="Espaço Florestinha iluminado de azul" loading="lazy" draggable="false"></button>
-      <button type="button" class="zoom item" aria-label="Ampliar a foto"><img src="assets/fotos/noite-jardim.jpg" alt="Jardim iluminado à noite" loading="lazy" draggable="false"></button>
+      <button data-space="florestinha" type="button" class="zoom item" aria-label="Ampliar a foto"><img src="assets/fotos/noite-jardim.jpg" alt="Jardim iluminado à noite" loading="lazy" draggable="false"></button>
+      <button data-space="florestinha" type="button" class="zoom item" aria-label="Ampliar a foto"><img src="assets/fotos/noite-jardim-2.jpg" alt="Jardim iluminado à noite, com o Espaço Florestinha ao fundo" loading="lazy" draggable="false"></button>
       <button type="button" class="zoom item" aria-label="Ampliar a foto"><img src="assets/fotos/noite-larga.jpg" alt="Árvores iluminadas de verde e o telhado aceso ao fundo" loading="lazy" draggable="false"></button>
       <button data-space="carvalho" type="button" class="zoom item" aria-label="Ampliar a foto"><img src="assets/fotos/carvalho-caminho.jpg" alt="Gramado visto do alto, ao lado do caminho de terra" loading="lazy" draggable="false"></button>
       <button data-space="carvalho" type="button" class="zoom item" aria-label="Ampliar a foto"><img src="assets/fotos/carvalho-campo.jpg" alt="Gramado amplo com as casas de telhado ao fundo" loading="lazy" draggable="false"></button>
       <button data-space="carvalho" type="button" class="zoom item" aria-label="Ampliar a foto"><img src="assets/fotos/vista-aerea.jpg?v=2" alt="Gramado visto do alto, com a árvore grande e o pergolado" loading="lazy" draggable="false"></button>
-      <button type="button" class="zoom item" aria-label="Ampliar a foto"><img src="assets/fotos/tarde-palmeiras.jpg" alt="Fileira de palmeiras com o sol baixo" loading="lazy" draggable="false"></button>
+      <button data-space="campo" type="button" class="zoom item" aria-label="Ampliar a foto"><img src="assets/fotos/tarde-palmeiras.jpg" alt="Fileira de palmeiras com o sol baixo" loading="lazy" draggable="false"></button>
       <button type="button" class="zoom item" aria-label="Ampliar a foto"><img src="assets/fotos/tarde-3.jpg" alt="Pôr do sol sobre o gramado e as casas" loading="lazy" draggable="false"></button>
       <button type="button" class="zoom item" aria-label="Ampliar a foto"><img src="assets/fotos/tarde-4.jpg" alt="Entardecer com a árvore grande e o pergolado" loading="lazy" draggable="false"></button>
       <button type="button" class="zoom item" aria-label="Ampliar a foto"><img src="assets/fotos/tarde-1.jpg" alt="Entardecer visto do alto, com o caminho de terra" loading="lazy" draggable="false"></button>
     </div>
     <div class="reel" id="videos" role="group" aria-label="Vídeos" tabindex="0" hidden>
-      <video class="item" src="assets/fotos/estancia-video.mp4" poster="assets/fotos/estancia-video.jpg" width="476" height="848" controls playsinline preload="none" aria-label="Vídeo de apresentação da Estância São Raphael"></video>
+      <video class="item" src="assets/fotos/apresentacao.mp4" poster="assets/fotos/apresentacao.jpg" width="720" height="1280" controls playsinline preload="none" aria-label="Vídeo de apresentação da Estância São Raphael"></video>
       <video class="item" src="assets/fotos/festa-salao.mp4" poster="assets/fotos/festa-salao.jpg" width="848" height="476" controls playsinline preload="none" aria-label="Vídeo: salão decorado" data-space="salao"></video>
       <video class="item" src="assets/fotos/festa-decoracao.mp4" poster="assets/fotos/festa-decoracao.jpg" width="476" height="848" controls playsinline preload="none" aria-label="Vídeo: salão com luzes coloridas" data-space="salao"></video>
       <video data-space="carvalho" class="item" src="assets/fotos/festa-palco.mp4" poster="assets/fotos/festa-palco.jpg" width="476" height="848" controls playsinline preload="none" aria-label="Vídeo: público diante do palco"></video>
@@ -103,7 +104,7 @@
       <video data-space="carvalho" class="item" src="assets/fotos/festa-gramado.mp4" poster="assets/fotos/festa-gramado.jpg" width="848" height="476" controls playsinline preload="none" aria-label="Vídeo: festa no gramado à noite"></video>
       <video data-space="carvalho" class="item" src="assets/fotos/festa-estrutura.mp4" poster="assets/fotos/festa-estrutura.jpg" width="1280" height="576" controls playsinline preload="none" aria-label="Vídeo: estrutura de festa montada no gramado"></video>
       <video data-space="campo" class="item" src="assets/fotos/festa-noite.mp4" poster="assets/fotos/festa-noite.jpg" width="848" height="478" controls playsinline preload="none" aria-label="Vídeo: festa no gramado, com público e luzes"></video>
-      <video class="item" src="assets/fotos/video-gramado.mp4" poster="assets/fotos/video-gramado.jpg" width="478" height="850" controls muted loop playsinline preload="none" aria-label="Vídeo: cachorro deitado no gramado"></video>
+      <video data-space="campo" class="item" src="assets/fotos/video-gramado.mp4" poster="assets/fotos/video-gramado.jpg" width="478" height="850" controls muted loop playsinline preload="none" aria-label="Vídeo: cachorro deitado no gramado"></video>
     </div>
     <div class="controls"><button type="button" id="reel-prev" aria-label="Anterior">‹</button><button type="button" id="reel-play" aria-label="Pausar">❚❚</button><button type="button" id="reel-next" aria-label="Próximo">›</button></div>
   </div>

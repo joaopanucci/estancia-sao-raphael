@@ -146,6 +146,19 @@ document.querySelectorAll('.space').forEach((card) => {
   });
 });
 
+/* Vídeo de apresentação: começa sozinho, sem som (os navegadores só permitem assim),
+   quando aparece na tela, e pausa quando sai dela. */
+const intro = $('#intro');
+let introVisible = false;
+let introStopped = matchMedia('(prefers-reduced-motion: reduce)').matches;
+intro.addEventListener('pause', () => { if (introVisible) introStopped = true; });
+intro.addEventListener('play', () => { introStopped = false; });
+new IntersectionObserver(([entry]) => {
+  introVisible = entry.isIntersecting;
+  if (!introVisible) intro.pause();
+  else if (!introStopped) intro.play().catch(() => {});
+}, { threshold: 0.4 }).observe(intro);
+
 /* Um vídeo por vez */
 document.addEventListener('play', (e) => {
   document.querySelectorAll('video').forEach((video) => { if (video !== e.target) video.pause(); });
