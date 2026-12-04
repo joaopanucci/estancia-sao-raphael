@@ -37,6 +37,16 @@ if (FOTOS.length) {
   $('#gallery-note').textContent = 'Conheça o local.';
 }
 
+/* Ampliar foto */
+const viewer = $('#viewer');
+$('#gallery-grid').addEventListener('click', (e) => {
+  const img = e.target.closest('.zoom')?.querySelector('img');
+  if (!img) return;
+  Object.assign(viewer.querySelector('img'), { src: img.src, alt: img.alt });
+  viewer.showModal();
+});
+viewer.addEventListener('click', (e) => { if (e.target === viewer) viewer.close(); });
+
 /* Calendário */
 const now = new Date();
 const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
