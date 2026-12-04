@@ -86,6 +86,7 @@ dl{margin:40px 0 0}dt{font-size:30px;border-top:1px solid #e9c34944;padding-top:
 .cal-days button[aria-pressed=true]{background:var(--ouro);color:#000;border-radius:50%}
 .cal-top button{border-radius:50%;border-width:1px;color:var(--ouro)}
 .send{margin-top:24px;padding:16px 44px;border:1px solid var(--ouro);background:var(--ouro);color:#000;font-weight:500;font-size:12px;letter-spacing:.2em;text-transform:uppercase}
+.send:disabled{opacity:.5;cursor:wait}
 .chegada{border-top:1px solid #e9c34944}.chegada iframe{filter:sepia(.4)}.chegada .wrap{padding:50px 0 70px;text-align:center}
 .chegada address{font:400 28px 'Cormorant Garamond',serif;margin-bottom:12px}
 .links{display:flex;flex-wrap:wrap;justify-content:center;gap:28px}.links button{padding:0;border:0;background:none;text-decoration:underline}

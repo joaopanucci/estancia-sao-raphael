@@ -1,6 +1,9 @@
 /* ===== CONFIGURAÇÃO — edite aqui ===== */
 // Agenda: link da planilha do Google publicada como CSV (veja ../AGENDA.md).
 // Vazio = todas as datas aparecem como "Para consulta".
+// Pré-reserva automática: link /exec do Apps Script (veja ../AGENDA.md).
+// Preenchido, o site lê e grava por ele; vazio, só lê a planilha publicada abaixo.
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxDcIgdkWU0BNA5-fc2RtlZO_oQbFTrPklQsQtCiwrsd6lvd_BZJGXBtk9VKpons-FhYg/exec';
 const PLANILHA_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTWFccGb0HIJNcXOacKKo6d8JrCn9V2r5OHasyWFKykZjf0lCJCSXg9lFx0zp3TiOlfdHp5UfzFWhpA/pub?gid=25486198&single=true&output=csv';
 // Fotos reais do local (substituem as ilustrações da galeria).
 // Ex.: [{ arquivo: 'assets/fotos/salao.jpg', legenda: 'Salão principal' }]
@@ -110,11 +113,12 @@ $('#next-month').addEventListener('click', () => move(1));
 render();
 
 async function loadAgenda() {
-  if (!PLANILHA_URL) return;
+  const source = SCRIPT_URL || PLANILHA_URL;
+  if (!source) return;
   const note = $('#cal-status');
   note.textContent = 'Atualizando a agenda…';
   try {
-    const response = await fetch(PLANILHA_URL, { cache: 'no-store' });
+    const response = await fetch(source, { cache: 'no-store' });
     if (!response.ok) throw new Error(response.status);
     agenda = parseAgenda(await response.text());
     agendaOk = true;
@@ -142,17 +146,49 @@ $('#phone').addEventListener('input', (e) => {
   if (d.length > split) v += `-${d.slice(split)}`;
   e.target.value = v;
 });
-$('#booking-form').addEventListener('submit', (event) => {
+const sendButton = $('.send');
+// Grava a pré-reserva na planilha. Devolve 'ok', 'ocupada' ou 'falhou'.
+async function preReservar(data) {
+  try {
+    const response = await fetch(SCRIPT_URL, { method: 'POST', body: new URLSearchParams({ data }), signal: AbortSignal.timeout(20000) });
+    const result = await response.json();
+    return result.ok ? 'ok' : result.motivo === 'ocupada' ? 'ocupada' : 'falhou';
+  } catch {
+    return 'falhou';
+  }
+}
+$('#booking-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   if (!selected || statusOf(key(selected)) !== 'free') {
     formStatus.textContent = 'Selecione uma data disponível no calendário.';
     return;
   }
   const data = new FormData(event.target);
+  const date = selected;
+  // A janela precisa abrir já no clique, senão o navegador bloqueia depois da espera.
+  const tab = window.open('', '_blank');
+  if (tab) tab.opener = null;
+  let result = 'sem-script';
+  if (SCRIPT_URL) {
+    sendButton.disabled = true;
+    formStatus.textContent = 'Guardando a data…';
+    result = await preReservar(key(date));
+    sendButton.disabled = false;
+  }
+  if (result === 'ocupada') {
+    tab?.close();
+    selected = null;
+    $('#selected-date').textContent = 'Selecione uma data no calendário';
+    formStatus.textContent = 'Essa data acabou de ser ocupada. Escolha outra.';
+    agenda.set(key(date), 'busy');
+    render();
+    loadAgenda();
+    return;
+  }
   const url = whatsLink([
     `Olá! Gostaria de fazer uma pré-reserva em ${NOME}.`,
     '',
-    `Data: ${longDate.format(selected)}`,
+    `Data: ${longDate.format(date)}`,
     `Nome: ${data.get('name').trim()}`,
     `Telefone: ${data.get('phone')}`,
     `Ocasião: ${data.get('type')}`,
@@ -161,8 +197,18 @@ $('#booking-form').addEventListener('submit', (event) => {
     '',
     'Estou ciente de que a pré-reserva vale por 24 horas e é confirmada mediante pagamento.'
   ].join('\n'));
-  window.open(url, '_blank', 'noopener');
-  formStatus.textContent = 'Agora é só enviar a mensagem no WhatsApp. Não abriu? ';
+  if (tab) tab.location.replace(url);
+  let note = 'Agora é só enviar a mensagem no WhatsApp. Não abriu? ';
+  if (result === 'ok') {
+    agenda.set(key(date), 'hold');
+    selected = null;
+    $('#selected-date').textContent = `Data pré-reservada: ${longDate.format(date)}`;
+    render();
+    note = 'Data guardada por 24 horas. Envie a mensagem no WhatsApp. Não abriu? ';
+  } else if (result === 'falhou') {
+    note = 'Não conseguimos guardar a data automaticamente. Confirme pelo WhatsApp. Não abriu? ';
+  }
+  formStatus.textContent = note;
   formStatus.append(Object.assign(document.createElement('a'), { href: url, target: '_blank', rel: 'noopener', textContent: 'Toque aqui.' }));
 });
 
