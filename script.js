@@ -65,13 +65,18 @@ $('.thumbs').addEventListener('click', (e) => {
   stage.getAnimations().forEach((animation) => { animation.cancel(); animation.play(); });
 });
 
-/* Álbum: avança sozinho a cada 3 segundos, e dá para arrastar */
-const reel = $('.reel');
+/* Álbum e espaços. Para incluir uma foto ou vídeo, adicione o item no álbum (index.html);
+   com data-space="piscina|palco|florestinha|salao" ele aparece também no espaço. */
+const photoReel = $('#photos');
+const videoReel = $('#videos');
+const reels = [photoReel, videoReel];
 const reelPlay = $('#reel-play');
+let reel = photoReel;
 let running = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 let albumVisible = false;
 let pointerOver = false;
 let reelTimer;
+const pauseVideos = (area) => area.querySelectorAll('video').forEach((v) => v.pause());
 const slide = (direction) => {
   const [a, b] = reel.children;
   const end = reel.scrollWidth - reel.clientWidth;
@@ -81,40 +86,75 @@ const slide = (direction) => {
   if (direction < 0 && reel.scrollLeft <= 4) left = end;
   reel.scrollTo({ left, behavior: 'smooth' });
 };
-// Espera enquanto o visitante mexe, amplia uma foto ou assiste a um vídeo.
+// Só as fotos passam sozinhas (a cada 3 segundos), e esperam enquanto o visitante mexe.
 const busy = () => pointerOver || $('#viewer').open || [...document.querySelectorAll('video')].some((v) => !v.paused);
 const runReel = () => {
   clearInterval(reelTimer);
+  reelPlay.hidden = reel !== photoReel;
   reelPlay.textContent = running ? '❚❚' : '▶';
   reelPlay.setAttribute('aria-label', running ? 'Pausar' : 'Passar sozinho');
-  if (running && albumVisible) reelTimer = setInterval(() => { if (!busy()) slide(1); }, 3000);
+  if (running && albumVisible && reel === photoReel && !reel.hidden) reelTimer = setInterval(() => { if (!busy()) slide(1); }, 3000);
 };
+$('.tabs').addEventListener('click', (e) => {
+  const tab = e.target.closest('button');
+  if (!tab) return;
+  const open = tab.getAttribute('aria-expanded') !== 'true';
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-expanded', String(b === tab && open)));
+  pauseVideos($('#album-panel'));
+  reel = tab.dataset.kind === 'videos' ? videoReel : photoReel;
+  $('#album-panel').hidden = !open;
+  reels.forEach((r) => { r.hidden = r !== reel; });
+  reel.scrollLeft = 0;
+  pointerOver = false;
+  runReel();
+});
 $('#reel-prev').addEventListener('click', () => { slide(-1); runReel(); });
 $('#reel-next').addEventListener('click', () => { slide(1); runReel(); });
 reelPlay.addEventListener('click', () => { running = !running; runReel(); });
-new IntersectionObserver(([entry]) => { albumVisible = entry.isIntersecting; runReel(); }, { threshold: 0.4 }).observe(reel);
-reel.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pointerOver = true; });
-reel.addEventListener('pointerleave', () => { pointerOver = false; });
-reel.addEventListener('touchstart', () => clearInterval(reelTimer), { passive: true });
-reel.addEventListener('touchend', runReel);
-reel.addEventListener('touchcancel', runReel);
+new IntersectionObserver(([entry]) => { albumVisible = entry.isIntersecting; runReel(); }, { threshold: 0.4 }).observe(photoReel);
+photoReel.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pointerOver = true; });
+photoReel.addEventListener('pointerleave', () => { pointerOver = false; });
+photoReel.addEventListener('touchstart', () => clearInterval(reelTimer), { passive: true });
+photoReel.addEventListener('touchend', runReel);
+photoReel.addEventListener('touchcancel', runReel);
 // Arrastar com o mouse (no celular o próprio navegador já arrasta).
 let drag = null;
 let dragged = false;
-reel.addEventListener('pointerdown', (e) => {
-  dragged = false;
-  if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('video')) return;
-  drag = { x: e.clientX, left: reel.scrollLeft };
+reels.forEach((area) => {
+  area.addEventListener('pointerdown', (e) => {
+    dragged = false;
+    if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('video')) return;
+    drag = { area, x: e.clientX, left: area.scrollLeft };
+  });
+  // O clique que encerra um arrasto não deve ampliar a foto.
+  area.addEventListener('click', (e) => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
 });
 addEventListener('pointermove', (e) => {
   if (!drag) return;
   const distance = e.clientX - drag.x;
-  if (Math.abs(distance) > 6) { dragged = true; reel.classList.add('dragging'); }
-  if (dragged) reel.scrollLeft = drag.left - distance;
+  if (Math.abs(distance) > 6) { dragged = true; drag.area.classList.add('dragging'); }
+  if (dragged) drag.area.scrollLeft = drag.left - distance;
 });
-addEventListener('pointerup', () => { drag = null; reel.classList.remove('dragging'); });
-// O clique que encerra um arrasto não deve ampliar a foto.
-reel.addEventListener('click', (e) => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
+addEventListener('pointerup', () => { drag?.area.classList.remove('dragging'); drag = null; });
+
+/* Espaços: cada cartão mostra os itens do álbum marcados com o seu data-space */
+const spaceMedia = $('#space-media');
+const itemsOf = (key) => [...document.querySelectorAll(`#album-panel [data-space="${key}"]`)];
+document.querySelectorAll('.space').forEach((card) => {
+  const items = itemsOf(card.dataset.key);
+  const count = (total, word) => (total ? `${total} ${word}${total > 1 ? 's' : ''}` : '');
+  const videos = items.filter((item) => item.tagName === 'VIDEO').length;
+  card.querySelector('small').textContent = [count(items.length - videos, 'foto'), count(videos, 'vídeo')].filter(Boolean).join(' · ');
+  card.addEventListener('click', () => {
+    const open = card.getAttribute('aria-expanded') !== 'true';
+    document.querySelectorAll('.space').forEach((other) => other.setAttribute('aria-expanded', String(other === card && open)));
+    pauseVideos(spaceMedia);
+    spaceMedia.replaceChildren(...(open ? items.map((item) => item.cloneNode(true)) : []));
+    spaceMedia.setAttribute('aria-label', card.querySelector('span').textContent);
+    spaceMedia.hidden = !open;
+    if (open) spaceMedia.scrollIntoView({ block: 'nearest' });
+  });
+});
 
 /* Um vídeo por vez */
 document.addEventListener('play', (e) => {
