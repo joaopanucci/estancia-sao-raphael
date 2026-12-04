@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estância São Raphael | Campo Grande - MS</title>
+  <meta name="description" content="Estância para alugar em festas e eventos, em Campo Grande - MS.">
+  <!-- Demonstração: remova a linha abaixo só depois que o dono aprovar. -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#2f3a22">
+  <meta property="og:title" content="Estância São Raphael | Campo Grande - MS">
+  <meta property="og:description" content="Estância para alugar em festas e eventos, em Campo Grande - MS.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:url" content="https://estancia.appacho.com/">
+  <meta property="og:image" content="https://estancia.appacho.com/assets/compartilhar.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Libre+Franklin:wght@300;500&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body data-name="Estância São Raphael" data-whats="5567981215033">
+  <!-- Aviso de demonstração: remova depois da aprovação do dono. -->
+  <p class="demo">Site de demonstração, ainda não oficial. Fotos ilustrativas.</p>
+
+<header class="top">
+  <div class="wrap bar"><button class="menu" type="button" aria-expanded="false">Menu</button>
+  <a class="brand" href="#inicio"><svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10 35C4 28 4 13 12 8c4-3 12-3 16 0 8 5 8 20 2 27"/><path d="M9 28l3-1M8 20h3M10 13l3 2M31 28l-3-1M32 20h-3M30 13l-3 2M20 6v3" stroke-width="2"/></svg><span>Estância São Raphael</span></a>
+  <nav id="nav"><a href="#estancia">A estância</a><a href="#gallery">Álbum</a><a href="#datas">Datas</a><a href="#local">Chegada</a></nav></div>
+</header>
+<main id="inicio">
+<figure class="pano"><img src="https://images.unsplash.com/photo-1779404842602-daf525a26bf1?auto=format&amp;fit=crop&amp;w=2000&amp;q=75" alt="Cavalo junto à cerca num campo verde"></figure>
+<section class="wrap opening"><h1>Um dia no campo, <em>sem pressa de ir embora.</em></h1>
+  <p>Na Av. Zilá Corrêa Machado, em Campo Grande. Aberta a festas e eventos.</p></section>
+<section id="estancia" class="wrap essay">
+  <img class="tall" src="https://images.unsplash.com/photo-1710791019930-7622a8a958da?auto=format&amp;fit=crop&amp;w=800&amp;q=75" alt="Cavalos pastando" loading="lazy">
+  <div class="text">
+    <p class="drop">Há festas que pedem salão fechado e relógio. E há as que pedem espaço: criança correndo, cadeira arrastada para a sombra, conversa que atravessa a tarde.</p>
+    <p>A estância recebe essas. Você escolhe o dia, combina os detalhes com o responsável e traz a sua gente.</p>
+    <dl>
+      <dt>Casamentos</dt><dd>Cerimônia e festa no mesmo lugar, com ar de campo.</dd>
+      <dt>Encontros de família</dt><dd>Avós, tios e primos no mesmo dia, sem aperto de agenda.</dd>
+      <dt>Aniversários</dt><dd>Do primeiro ano aos oitenta.</dd>
+      <dt>Confraternizações</dt><dd>Para fechar o ano longe das mesas de trabalho.</dd>
+    </dl>
+  </div>
+</section>
+<section id="gallery" class="album"><div class="wrap"><h2>Álbum</h2><p id="gallery-note">Fotos ilustrativas, não são do local.</p><div id="gallery-grid">
+  <figure><img src="https://images.unsplash.com/photo-1624125278758-c0572f6ebc55?auto=format&amp;fit=crop&amp;w=1000&amp;q=75" alt="Cavaleiro em cavalo branco" loading="lazy"><figcaption>A lida da manhã</figcaption></figure>
+  <figure><img src="https://images.unsplash.com/photo-1619275526770-d9d801bfcd8e?auto=format&amp;fit=crop&amp;w=800&amp;q=75" alt="Silhueta de cavalo no campo" loading="lazy"><figcaption>Quando o sol baixa</figcaption></figure>
+</div></div></section>
+<section id="datas" class="wrap dates"><h2>Escolha o dia</h2>
+  <p>Seu pedido segue por WhatsApp. A data é guardada por 24 horas e confirmada mediante pagamento.</p>
+  <div class="booking-grid"><div class="cal"><div class="cal-top"><span id="cal-month" aria-live="polite"></span><div><button id="prev-month" type="button" aria-label="Mês anterior">‹</button><button id="next-month" type="button" aria-label="Próximo mês">›</button></div></div>
+<div class="cal-week" aria-hidden="true"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div><div id="cal-days" class="cal-days" role="group" aria-label="Datas"></div>
+<ul class="legend"><li><i></i>Para consulta</li><li><i class="hold"></i>Pré-reservada</li><li><i class="busy"></i>Reservada</li></ul></div><form id="booking-form"><p id="selected-date" aria-live="polite">Selecione uma data no calendário</p><div class="fields">
+<label>Seu nome<input name="name" autocomplete="name" required maxlength="100"></label>
+<label>Seu WhatsApp<input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" required maxlength="15" pattern="\(\d{2}\) \d{4,5}-\d{4}" title="Informe DDD e número" placeholder="(67) 90000-0000"></label>
+<label>Ocasião<select name="type" required><option value="">Selecione</option><option>Casamento</option><option>Encontro de família</option><option>Aniversário</option><option>Confraternização</option><option>Outra</option></select></label>
+<label>Quantas pessoas<input name="guests" type="number" min="1" max="9999" inputmode="numeric" required></label>
+<label class="full">Algo mais? (opcional)<textarea name="message" maxlength="600" rows="3"></textarea></label></div>
+<button class="send" type="submit">Enviar pedido</button><p id="form-status" role="status" aria-live="polite"></p>
+<p class="fine">É um pedido de pré-reserva, não uma confirmação. O site não guarda seus dados.</p></form></div></section>
+<section id="local" class="chegada"><iframe title="Mapa de Estância São Raphael" src="https://www.google.com/maps?q=Est%C3%A2ncia+S%C3%A3o+Raphael%2C+Av.+Zil%C3%A1+Corr%C3%AAa+Machado+-+Campo+Grande%2C+MS&amp;z=15&amp;hl=pt-BR&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" height="380"></iframe><div class="wrap"><h2>A chegada</h2><address id="address">Av. Zilá Corrêa Machado - Campo Grande, MS</address>
+  <p>O endereço não tem número: peça a localização exata antes de sair.</p>
+  <p class="links"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Est%C3%A2ncia+S%C3%A3o+Raphael%2C+Av.+Zil%C3%A1+Corr%C3%AAa+Machado+-+Campo+Grande%2C+MS" target="_blank" rel="noopener">Abrir rota</a><button id="copy-address" type="button">Copiar endereço</button><a href="tel:+5567981215033">(67) 98121-5033</a></p></div></section>
+</main>
+<footer><div class="wrap">Estância São Raphael · Campo Grande, Mato Grosso do Sul</div></footer>
+
+<a class="zap" href="https://wa.me/5567981215033?text=Ol%C3%A1%21%20Vi%20o%20site%20de%20demonstra%C3%A7%C3%A3o%20de%20Est%C3%A2ncia%20S%C3%A3o%20Raphael%20e%20gostaria%20de%20mais%20informa%C3%A7%C3%B5es." target="_blank" rel="noopener" aria-label="Conversar no WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 2.9 2.9 0 0 0-.9 2.2 5 5 0 0 0 1.1 2.7 11.5 11.5 0 0 0 4.4 3.9c1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.3-.2-.5-.3Z"/></svg></a>
+</body>
+</html>

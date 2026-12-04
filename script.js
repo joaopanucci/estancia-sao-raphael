@@ -1,0 +1,134 @@
+/* ===== CONFIGURAÇÃO — edite aqui ===== */
+// Datas confirmadas (pagas): ['2027-01-16']
+const DATAS_RESERVADAS = [];
+// Pré-reservas de 24h, liberam sozinhas: [{ data: '2027-01-23', ate: '2027-01-05T18:00' }]
+const PRE_RESERVAS = [];
+// Fotos reais do local (substituem as ilustrações da galeria).
+// Ex.: [{ arquivo: 'assets/fotos/salao.jpg', legenda: 'Salão principal' }]
+const FOTOS = [];
+/* ===================================== */
+
+const $ = (s) => document.querySelector(s);
+const { name: NOME, whats: WHATS } = document.body.dataset;
+const whatsLink = (t) => `https://wa.me/${WHATS}?text=${encodeURIComponent(t)}`;
+
+/* Menu */
+const menu = $('.menu');
+const nav = $('#nav');
+const setMenu = (open) => {
+  nav.classList.toggle('open', open);
+  menu.setAttribute('aria-expanded', String(open));
+  menu.textContent = open ? 'Fechar' : 'Menu';
+};
+menu.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+nav.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+
+/* Fotos reais */
+if (FOTOS.length) {
+  $('#gallery-grid').replaceChildren(...FOTOS.map(({ arquivo, legenda }) => {
+    const figure = document.createElement('figure');
+    const img = Object.assign(document.createElement('img'), { src: arquivo, alt: legenda, loading: 'lazy' });
+    figure.append(img, Object.assign(document.createElement('figcaption'), { textContent: legenda }));
+    return figure;
+  }));
+  $('#gallery-note').textContent = 'Conheça o local.';
+}
+
+/* Calendário */
+const now = new Date();
+const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const first = new Date(today.getFullYear(), today.getMonth(), 1);
+const last = new Date(today.getFullYear(), today.getMonth() + 18, 1);
+let shown = first;
+let selected = null;
+const key = (d) => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+const longDate = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const monthName = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' });
+const statusOf = (k) => {
+  if (DATAS_RESERVADAS.includes(k)) return 'busy';
+  return PRE_RESERVAS.some((p) => p.data === k && new Date(p.ate) > new Date()) ? 'hold' : 'free';
+};
+const days = $('#cal-days');
+const formStatus = $('#form-status');
+
+function render() {
+  $('#cal-month').textContent = monthName.format(shown);
+  $('#prev-month').disabled = shown <= first;
+  $('#next-month').disabled = shown >= last;
+  days.replaceChildren();
+  for (let i = 0; i < shown.getDay(); i++) days.appendChild(document.createElement('span'));
+  const total = new Date(shown.getFullYear(), shown.getMonth() + 1, 0).getDate();
+  for (let n = 1; n <= total; n++) {
+    const date = new Date(shown.getFullYear(), shown.getMonth(), n);
+    const k = key(date);
+    const state = statusOf(k);
+    const isSelected = selected !== null && key(selected) === k;
+    const b = Object.assign(document.createElement('button'), { type: 'button', textContent: n });
+    b.disabled = date < today || state !== 'free';
+    if (date >= today && state !== 'free') b.classList.add(state);
+    if (isSelected) b.classList.add('on');
+    b.setAttribute('aria-pressed', String(isSelected));
+    b.setAttribute('aria-label', longDate.format(date) + (state === 'busy' ? ' (reservada)' : state === 'hold' ? ' (pré-reservada)' : ''));
+    b.dataset.date = k;
+    b.addEventListener('click', () => {
+      selected = date;
+      $('#selected-date').textContent = `Data escolhida: ${longDate.format(date)}`;
+      formStatus.textContent = '';
+      render();
+      days.querySelector(`[data-date="${k}"]`).focus({ preventScroll: true });
+    });
+    days.appendChild(b);
+  }
+}
+const move = (step) => { shown = new Date(shown.getFullYear(), shown.getMonth() + step, 1); render(); };
+$('#prev-month').addEventListener('click', () => move(-1));
+$('#next-month').addEventListener('click', () => move(1));
+render();
+
+/* Formulário */
+$('#phone').addEventListener('input', (e) => {
+  let d = e.target.value.replace(/\D/g, '');
+  if (d.length > 11 && d.startsWith('55')) d = d.slice(2);
+  d = d.slice(0, 11);
+  const split = d.length > 10 ? 7 : 6;
+  let v = d;
+  if (d.length > 2) v = `(${d.slice(0, 2)}) ${d.slice(2, split)}`;
+  if (d.length > split) v += `-${d.slice(split)}`;
+  e.target.value = v;
+});
+$('#booking-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (!selected || statusOf(key(selected)) !== 'free') {
+    formStatus.textContent = 'Selecione uma data disponível no calendário.';
+    return;
+  }
+  const data = new FormData(event.target);
+  const url = whatsLink([
+    `Olá! Gostaria de fazer uma pré-reserva em ${NOME}.`,
+    '',
+    `Data: ${longDate.format(selected)}`,
+    `Nome: ${data.get('name').trim()}`,
+    `Telefone: ${data.get('phone')}`,
+    `Ocasião: ${data.get('type')}`,
+    `Pessoas: ${data.get('guests')}`,
+    `Detalhes: ${data.get('message').trim() || 'Não informado'}`,
+    '',
+    'Estou ciente de que a pré-reserva vale por 24 horas e é confirmada mediante pagamento.'
+  ].join('\n'));
+  window.open(url, '_blank', 'noopener');
+  formStatus.textContent = 'Agora é só enviar a mensagem no WhatsApp. Não abriu? ';
+  formStatus.append(Object.assign(document.createElement('a'), { href: url, target: '_blank', rel: 'noopener', textContent: 'Toque aqui.' }));
+});
+
+/* Copiar endereço */
+$('#copy-address').addEventListener('click', async (e) => {
+  const button = e.currentTarget;
+  try {
+    await navigator.clipboard.writeText($('#address').textContent.trim());
+    button.textContent = 'Endereço copiado ✓';
+  } catch {
+    button.textContent = 'Selecione e copie o texto';
+  }
+  setTimeout(() => { button.textContent = 'Copiar endereço'; }, 2500);
+});
