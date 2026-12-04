@@ -5,6 +5,11 @@
 // Preenchido, o site lê e grava por ele; vazio, só lê a planilha publicada abaixo.
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxDcIgdkWU0BNA5-fc2RtlZO_oQbFTrPklQsQtCiwrsd6lvd_BZJGXBtk9VKpons-FhYg/exec';
 const PLANILHA_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTWFccGb0HIJNcXOacKKo6d8JrCn9V2r5OHasyWFKykZjf0lCJCSXg9lFx0zp3TiOlfdHp5UfzFWhpA/pub?gid=25486198&single=true&output=csv';
+// Próximos eventos abertos ao público. Vazio = mostra o quadro de exemplo do index.html.
+// Cada item (o evento some sozinho no dia seguinte à data):
+// { data: '2027-01-15', hora: '18h', nome: 'Nome', descricao: 'Texto curto',
+//   imagem: 'assets/eventos/cartaz.jpg', link: 'https://...' },   // hora, descricao, imagem e link são opcionais
+const EVENTOS = [];
 /* ===================================== */
 
 const $ = (s) => document.querySelector(s);
@@ -146,18 +151,47 @@ document.querySelectorAll('.space').forEach((card) => {
   });
 });
 
-/* Vídeo de apresentação: começa sozinho, sem som (os navegadores só permitem assim),
-   quando aparece na tela, e pausa quando sai dela. */
-const intro = $('#intro');
-let introVisible = false;
-let introStopped = matchMedia('(prefers-reduced-motion: reduce)').matches;
-intro.addEventListener('pause', () => { if (introVisible) introStopped = true; });
-intro.addEventListener('play', () => { introStopped = false; });
+/* Fotos ao lado do texto: trocam a cada 3 segundos enquanto aparecem na tela */
+const show = $('.slideshow');
+const shots = [...show.querySelectorAll('img')];
+let shot = 0;
+let showTimer;
 new IntersectionObserver(([entry]) => {
-  introVisible = entry.isIntersecting;
-  if (!introVisible) intro.pause();
-  else if (!introStopped) intro.play().catch(() => {});
-}, { threshold: 0.4 }).observe(intro);
+  clearInterval(showTimer);
+  if (!entry.isIntersecting || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  showTimer = setInterval(() => {
+    if ($('#viewer').open) return;
+    shots[shot].classList.remove('on');
+    shot = (shot + 1) % shots.length;
+    shots[shot].classList.add('on');
+  }, 3000);
+}, { threshold: 0.3 }).observe(show);
+
+/* Próximos eventos */
+const agora = new Date();
+const proximos = EVENTOS
+  .map((e) => ({ ...e, dia: new Date(`${e.data}T23:59:00`) }))
+  .filter((e) => e.dia >= agora)
+  .sort((a, b) => a.dia - b.dia);
+if (proximos.length) {
+  const el = (tag, props) => Object.assign(document.createElement(tag), props);
+  const quando = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('#events-list').replaceChildren(...proximos.map((e) => {
+    const card = el('article', { className: e.imagem ? 'event' : 'event plain' });
+    if (e.imagem) card.append(el('img', { className: 'art', src: e.imagem, alt: `Cartaz: ${e.nome}`, loading: 'lazy' }));
+    const text = el('div', {});
+    const tags = el('p', { className: 'tags' });
+    tags.append(el('span', { textContent: 'Aberto ao público' }));
+    text.append(tags, el('h3', { textContent: e.nome }),
+      el('p', { className: 'when', textContent: [quando.format(e.dia), e.hora].filter(Boolean).join(' · ') }));
+    if (e.descricao) text.append(el('p', { textContent: e.descricao }));
+    text.append(el('a', { className: 'btn', target: '_blank', rel: 'noopener',
+      href: e.link || whatsLink(`Olá! Quero saber sobre o evento ${e.nome}.`),
+      textContent: e.link ? 'Saiba mais' : 'Perguntar pelo WhatsApp' }));
+    card.append(text);
+    return card;
+  }));
+}
 
 /* Um vídeo por vez */
 document.addEventListener('play', (e) => {
@@ -168,7 +202,7 @@ document.addEventListener('play', (e) => {
 const viewer = $('#viewer');
 document.addEventListener('click', (e) => {
   const zoom = e.target.closest('.zoom');
-  const img = zoom?.querySelector('img');
+  const img = zoom?.querySelector('img.on') ?? zoom?.querySelector('img');
   if (!img) return;
   Object.assign(viewer.querySelector('img'), { src: img.src, alt: img.alt });
   viewer.showModal();

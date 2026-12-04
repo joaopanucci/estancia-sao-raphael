@@ -20,8 +20,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Libre+Franklin:wght@300;500&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=21">
-  <script src="script.js?v=13" defer></script>
+  <link rel="stylesheet" href="style.css?v=23">
+  <script src="script.js?v=15" defer></script>
 </head>
 <body data-name="Estância São Raphael" data-whats="5567981215033">
   <!-- Aviso de demonstração: remova depois da aprovação do dono. -->
@@ -30,7 +30,7 @@
 <header class="top">
   <div class="wrap bar"><button class="menu" type="button" aria-expanded="false">Menu</button>
   <a class="brand" href="#inicio"><img src="assets/logo-horizontal.jpg" alt="Estância São Raphael" width="1000" height="296"></a>
-  <nav id="nav"><a href="#estancia">A estância</a><a href="#espacos">Espaços</a><a href="#gallery">Álbum</a><a href="#datas">Datas</a><a href="#local">Chegada</a></nav></div>
+  <nav id="nav"><a href="#estancia">A estância</a><a href="#espacos">Espaços</a><a href="#gallery">Álbum</a><a href="#eventos">Eventos</a><a href="#datas">Datas</a><a href="#local">Chegada</a></nav></div>
 </header>
 <main id="inicio">
 <section class="hero">
@@ -46,7 +46,12 @@
     <p class="actions"><a class="btn" href="#datas">Ver datas disponíveis</a><a class="btn ghost" href="#espacos">Conhecer o local</a></p></div>
 </section>
 <section id="estancia" class="wrap essay">
-  <video id="intro" muted loop class="tall" src="assets/fotos/apresentacao.mp4" poster="assets/fotos/apresentacao.jpg" width="720" height="1280" controls playsinline preload="none" aria-label="Vídeo de apresentação da Estância São Raphael"></video>
+  <button type="button" class="zoom tall slideshow" aria-label="Ampliar a foto">
+    <img class="on" src="assets/fotos/tarde-palmeiras.jpg" alt="Fileira de palmeiras com o sol baixo" loading="lazy">
+    <img src="assets/fotos/noite-pavilhao.jpg" alt="Espaço Florestinha com luzes vermelhas e azuis" loading="lazy">
+    <img src="assets/fotos/gramado.jpg" alt="Gramado amplo com o palco ao fundo" loading="lazy">
+    <img src="assets/fotos/noite-jardim.jpg" alt="Jardim iluminado à noite" loading="lazy">
+  </button>
   <div class="text">
     <p class="drop">Há festas que pedem salão fechado e relógio. E há as que pedem espaço: criança correndo, cadeira arrastada para a sombra, conversa que atravessa a tarde.</p>
     <p>A estância recebe essas. Você escolhe o dia, combina os detalhes com o responsável e traz a sua gente.</p>
@@ -71,7 +76,7 @@
   <div id="space-media" class="media-grid" role="region" aria-live="polite" hidden></div></div>
 </section>
 <section id="gallery" class="album"><div class="wrap"><h2>Álbum</h2><p id="gallery-note">Escolha o que quer ver.</p>
-  <div class="tabs"><button type="button" data-kind="photos" aria-expanded="false" aria-controls="album-panel">Fotos (19)</button><button type="button" data-kind="videos" aria-expanded="false" aria-controls="album-panel">Vídeos (10)</button></div>
+  <div class="tabs"><button type="button" data-kind="photos" aria-expanded="false" aria-controls="album-panel">Fotos (19)</button><button type="button" data-kind="videos" aria-expanded="false" aria-controls="album-panel">Vídeos (9)</button></div>
   <div id="album-panel" hidden>
     <div class="reel" id="photos" role="group" aria-label="Fotos" tabindex="0" hidden>
       <button type="button" class="zoom item" aria-label="Ampliar a foto" data-space="palco"><img src="assets/fotos/gramado.jpg" alt="Gramado amplo com o palco ao fundo" loading="lazy" draggable="false"></button>
@@ -95,7 +100,6 @@
       <button type="button" class="zoom item" aria-label="Ampliar a foto"><img src="assets/fotos/tarde-1.jpg" alt="Entardecer visto do alto, com o caminho de terra" loading="lazy" draggable="false"></button>
     </div>
     <div class="reel" id="videos" role="group" aria-label="Vídeos" tabindex="0" hidden>
-      <video class="item" src="assets/fotos/apresentacao.mp4" poster="assets/fotos/apresentacao.jpg" width="720" height="1280" controls playsinline preload="none" aria-label="Vídeo de apresentação da Estância São Raphael"></video>
       <video class="item" src="assets/fotos/festa-salao.mp4" poster="assets/fotos/festa-salao.jpg" width="848" height="476" controls playsinline preload="none" aria-label="Vídeo: salão decorado" data-space="salao"></video>
       <video class="item" src="assets/fotos/festa-decoracao.mp4" poster="assets/fotos/festa-decoracao.jpg" width="476" height="848" controls playsinline preload="none" aria-label="Vídeo: salão com luzes coloridas" data-space="salao"></video>
       <video data-space="carvalho" class="item" src="assets/fotos/festa-palco.mp4" poster="assets/fotos/festa-palco.jpg" width="476" height="848" controls playsinline preload="none" aria-label="Vídeo: público diante do palco"></video>
@@ -109,6 +113,18 @@
     <div class="controls"><button type="button" id="reel-prev" aria-label="Anterior">‹</button><button type="button" id="reel-play" aria-label="Pausar">❚❚</button><button type="button" id="reel-next" aria-label="Próximo">›</button></div>
   </div>
 </div></section>
+<section id="eventos" class="events" aria-labelledby="events-title">
+  <div class="wrap"><h2 id="events-title">Próximos eventos</h2><p class="lead">Eventos abertos ao público na estância.</p>
+  <div id="events-list" class="event-list">
+    <article class="event">
+      <svg class="art" viewBox="0 0 400 400" role="img" aria-label="Ilustração de uma festa à noite no campo"><rect width="400" height="400" fill="#0a1a12"/><g fill="#fff6c8"><circle cx="48" cy="44" r="1.6"/><circle cx="130" cy="28" r="1.2"/><circle cx="262" cy="52" r="1.5"/><circle cx="356" cy="30" r="1.8"/><circle cx="316" cy="98" r="1.1"/><circle cx="74" cy="112" r="1.1"/></g><g opacity=".28"><path d="M200 232 40 40h70z" fill="#4be08a"/><path d="M200 232 176 20h60z" fill="#f2c83c"/><path d="M200 232 290 40h72z" fill="#e0559b"/></g><path d="M0 74Q100 128 200 82T400 70" fill="none" stroke="#f2c83c" stroke-width="1.5"/><g fill="#ffd966"><circle cx="30" cy="89" r="5"/><circle cx="80" cy="103" r="5"/><circle cx="135" cy="101" r="5"/><circle cx="240" cy="75" r="5"/><circle cx="295" cy="81" r="5"/><circle cx="355" cy="78" r="5"/></g><path d="M96 232 200 164l104 68z" fill="#f2c83c"/><path d="M112 232h176v62H112z" fill="#12281b" stroke="#f2c83c" stroke-width="3"/><path d="M150 250h100v30H150z" fill="#e0559b" opacity=".75"/><g stroke="#163d27" stroke-width="7" fill="none" stroke-linecap="round"><path d="M52 320V214m0 0q-34-14-44 16m44-16q34-14 44 16m-44-16q-20-34-44-22m44 22q20-34 44-22"/><path d="M350 320V196m0 0q-34-14-44 16m44-16q34-14 44 16m-44-16q-20-34-44-22m44 22q20-34 44-22"/></g><path d="M0 300q200-36 400 0v100H0z" fill="#1d4a2c"/><g fill="#07120c"><circle cx="40" cy="372" r="22"/><circle cx="92" cy="384" r="24"/><circle cx="146" cy="370" r="20"/><circle cx="198" cy="386" r="26"/><circle cx="256" cy="372" r="21"/><circle cx="308" cy="385" r="24"/><circle cx="364" cy="370" r="22"/><path d="M0 380h400v20H0z"/></g></svg>
+      <div><p class="tags"><span>Aberto ao público</span><span class="sample">Exemplo ilustrativo</span></p>
+      <h3>Nome do evento</h3><p class="when">Data e horário a definir</p>
+      <p>A programação será divulgada aqui. Este quadro mostra apenas como o evento vai aparecer.</p>
+      <a class="btn" href="https://wa.me/5567981215033?text=Ol%C3%A1%21%20Quero%20saber%20dos%20pr%C3%B3ximos%20eventos%20abertos%20ao%20p%C3%BAblico." target="_blank" rel="noopener">Perguntar pelo WhatsApp</a></div>
+    </article>
+  </div></div>
+</section>
 <section id="datas" class="wrap dates"><h2>Escolha o dia</h2>
   <p>Seu pedido segue por WhatsApp. A data é guardada por 24 horas e confirmada mediante pagamento.</p>
   <div class="booking-grid"><div class="cal"><div class="cal-top"><span id="cal-month" aria-live="polite"></span><div><button id="prev-month" type="button" aria-label="Mês anterior">‹</button><button id="next-month" type="button" aria-label="Próximo mês">›</button></div></div>
