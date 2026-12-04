@@ -1,7 +1,7 @@
 /* ===== CONFIGURAÇÃO — edite aqui ===== */
 // Agenda: link da planilha do Google publicada como CSV (veja ../AGENDA.md).
 // Vazio = todas as datas aparecem como "Para consulta".
-const PLANILHA_URL = '';
+const PLANILHA_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTWFccGb0HIJNcXOacKKo6d8JrCn9V2r5OHasyWFKykZjf0lCJCSXg9lFx0zp3TiOlfdHp5UfzFWhpA/pub?gid=25486198&single=true&output=csv';
 // Fotos reais do local (substituem as ilustrações da galeria).
 // Ex.: [{ arquivo: 'assets/fotos/salao.jpg', legenda: 'Salão principal' }]
 const FOTOS = [];
