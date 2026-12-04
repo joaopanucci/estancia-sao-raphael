@@ -1,8 +1,7 @@
 /* ===== CONFIGURAÇÃO — edite aqui ===== */
-// Datas confirmadas (pagas): ['2027-01-16']
-const DATAS_RESERVADAS = [];
-// Pré-reservas de 24h, liberam sozinhas: [{ data: '2027-01-23', ate: '2027-01-05T18:00' }]
-const PRE_RESERVAS = [];
+// Agenda: link da planilha do Google publicada como CSV (veja ../AGENDA.md).
+// Vazio = todas as datas aparecem como "Para consulta".
+const PLANILHA_URL = '';
 // Fotos reais do local (substituem as ilustrações da galeria).
 // Ex.: [{ arquivo: 'assets/fotos/salao.jpg', legenda: 'Salão principal' }]
 const FOTOS = [];
@@ -45,10 +44,34 @@ let selected = null;
 const key = (d) => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
 const longDate = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const monthName = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' });
-const statusOf = (k) => {
-  if (DATAS_RESERVADAS.includes(k)) return 'busy';
-  return PRE_RESERVAS.some((p) => p.data === k && new Date(p.ate) > new Date()) ? 'hold' : 'free';
+/* Agenda: colunas Data | Situação | Vale até (opcional) */
+let agenda = new Map();
+let agendaOk = false;
+const parseDate = (text, endOfDay = false) => {
+  const m = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);
+  if (!m) return null;
+  const [, d, mo, y, h, min] = m;
+  const date = new Date(y, mo - 1, d, h ?? (endOfDay ? 23 : 0), min ?? (endOfDay ? 59 : 0));
+  return date.getDate() === Number(d) && date.getMonth() === mo - 1 ? date : null;
 };
+const parseAgenda = (csv) => {
+  const rows = csv.trim().split(/\r?\n/).map((line) => line.split(',').map((c) => c.replace(/^"|"$/g, '').trim()));
+  // Sem o cabeçalho esperado, não é a planilha (ex.: página de erro): não mostrar tudo como livre.
+  if (rows[0][0].toLowerCase() !== 'data') throw new Error('Planilha inválida');
+  const result = new Map();
+  for (const [day, status = '', until = ''] of rows.slice(1)) {
+    const date = parseDate(day);
+    // A planilha traz todas as datas: sem marcação (ou "Livre") continua disponível.
+    if (!date || /^(livre|dispon[ií]vel)?$/i.test(status)) continue;
+    // Qualquer situação que não seja "pré..." bloqueia como reservada.
+    const state = /^pr[eé]/i.test(status) ? 'hold' : 'busy';
+    const expires = parseDate(until, true);
+    if (state === 'hold' && expires && expires <= new Date()) continue;
+    if (result.get(key(date)) !== 'busy') result.set(key(date), state);
+  }
+  return result;
+};
+const statusOf = (k) => agenda.get(k) ?? 'free';
 const days = $('#cal-days');
 const formStatus = $('#form-status');
 
@@ -66,10 +89,10 @@ function render() {
     const isSelected = selected !== null && key(selected) === k;
     const b = Object.assign(document.createElement('button'), { type: 'button', textContent: n });
     b.disabled = date < today || state !== 'free';
-    if (date >= today && state !== 'free') b.classList.add(state);
+    if (date >= today && (state !== 'free' || agendaOk)) b.classList.add(state);
     if (isSelected) b.classList.add('on');
     b.setAttribute('aria-pressed', String(isSelected));
-    b.setAttribute('aria-label', longDate.format(date) + (state === 'busy' ? ' (reservada)' : state === 'hold' ? ' (pré-reservada)' : ''));
+    b.setAttribute('aria-label', longDate.format(date) + (state === 'busy' ? ' (reservada)' : state === 'hold' ? ' (pré-reservada)' : agendaOk ? ' (disponível)' : ''));
     b.dataset.date = k;
     b.addEventListener('click', () => {
       selected = date;
@@ -85,6 +108,28 @@ const move = (step) => { shown = new Date(shown.getFullYear(), shown.getMonth() 
 $('#prev-month').addEventListener('click', () => move(-1));
 $('#next-month').addEventListener('click', () => move(1));
 render();
+
+async function loadAgenda() {
+  if (!PLANILHA_URL) return;
+  const note = $('#cal-status');
+  note.textContent = 'Atualizando a agenda…';
+  try {
+    const response = await fetch(PLANILHA_URL, { cache: 'no-store' });
+    if (!response.ok) throw new Error(response.status);
+    agenda = parseAgenda(await response.text());
+    agendaOk = true;
+    $('#free-label').textContent = 'Disponível';
+    note.textContent = '';
+    if (selected && statusOf(key(selected)) !== 'free') {
+      selected = null;
+      $('#selected-date').textContent = 'Essa data não está mais disponível. Escolha outra.';
+    }
+    render();
+  } catch {
+    note.textContent = 'Não foi possível carregar a agenda. Confirme a data pelo WhatsApp.';
+  }
+}
+loadAgenda();
 
 /* Formulário */
 $('#phone').addEventListener('input', (e) => {
